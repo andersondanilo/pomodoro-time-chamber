@@ -882,7 +882,7 @@ impl App {
 
     /// Animated `✻` (like Claude Code's spinner), still while the pomodoro is idle.
     fn spinner_frame(&self) -> &'static str {
-        const FRAMES: [&str; 10] = ["·", "✢", "✳", "✶", "✻", "✽", "✻", "✶", "✳", "✢"];
+        const FRAMES: [&str; 10] = ["·", "✢", "✽", "✶", "✻", "✽", "✻", "✶", "✽", "✢"];
         if self.pomodoro_state == PomodoroState::Idle {
             return "✻";
         }

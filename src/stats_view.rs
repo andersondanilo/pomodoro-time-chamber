@@ -153,12 +153,15 @@ fn draw_worst_estimates(
         return;
     }
 
-    // rank (2) + gap, name, gap, bar, gap, "est→spent" (7) + gap + "+N" (4)
+    // rank (4) + name + gap (2) + bar + gap (2) + "est→spent" (7) + gap (1) + "+N" (4): the name
+    // takes about half of the width and the bar fills whatever is left, so wide terminals are used.
     let width = area.width as usize;
-    let bar_width = (width / 3).clamp(8, 24);
-    let name_width = width
-        .saturating_sub(2 + 2 + 2 + bar_width + 2 + 7 + 1 + 4)
-        .max(8);
+    let fixed = 4 + 2 + 2 + 7 + 1 + 4;
+    let name_width = (width / 2)
+        .clamp(16, 80)
+        .min(width.saturating_sub(fixed + 8));
+    let name_width = name_width.max(8);
+    let bar_width = width.saturating_sub(fixed + name_width).max(8);
     let scale = worst.iter().map(|w| w.spent).max().unwrap_or(1).max(1) as usize;
 
     let lines: Vec<Line> = worst
@@ -263,11 +266,12 @@ fn draw_days(
     summary.push(Span::styled(" all time", Style::new().fg(theme.stats_dim)));
     frame.render_widget(Paragraph::new(Line::from(summary)), summary_area);
 
-    // Bars as wide as the space allows, with one column between them.
-    let gap = 1u16;
-    let bar_width = ((area.width + gap) / CHART_DAYS as u16)
+    // Bars as wide as the space allows, with a gap that grows with the width too.
+    let days_count = CHART_DAYS as u16;
+    let gap = (area.width / days_count / 4).clamp(1, 4);
+    let bar_width = ((area.width + gap) / days_count)
         .saturating_sub(gap)
-        .clamp(1, 5);
+        .clamp(1, 24);
     let max = days
         .iter()
         .map(|(_, count)| *count)
