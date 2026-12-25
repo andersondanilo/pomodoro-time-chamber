@@ -51,6 +51,7 @@ Terminal.
 > Linux is the system ptc is developed and tested on. The macOS and Windows builds are produced by the
 > release workflow and should work, but have not been tried by hand; please report problems. The tmux
 > script and the Neovim module read the status file, so they work wherever bash (or Neovim) does.
+> The waybar script also needs jq.
 
 Or build it yourself (next section).
 
@@ -158,7 +159,7 @@ names (no extra folders):
 Plugins can also read `ptc.preset` (a string, or `nil` when there is no preset) to behave differently.
 Because of the dot in the file name, a plugin file name must not contain other dots.
 
-Everything else is shared, including the **status file** (so tmux and Neovim show whichever ptc you
+Everything else is shared, including the **status file** (so tmux, waybar and Neovim show whichever ptc you
 ran last, and two ptc instances still overwrite each other's file unless you give each its own
 `PTC_STATUS_FILE`).
 
@@ -567,7 +568,42 @@ when ptc is not running or plain idle. After a break that finished by itself it 
 If you set `PTC_STATUS_FILE` for ptc, tmux needs the same variable
 (`tmux set-environment -g PTC_STATUS_FILE /your/path`).
 
-Any other program can read the same file, for example a tmux, polybar or waybar script. If you run
+### Pomodoro in your waybar
+
+`contrib/waybar/ptc-status.sh` is a [waybar](https://github.com/Alexays/Waybar) custom module. It shows
+the same text as the tmux script (`🍅 Focus 12:34 · Write the README`, `🍅 Idle for 02:44`, ...) and hides
+itself when ptc is not running or plain idle. The tooltip has the full task name, its
+completed/estimated pomodoros and the pomodoros completed in this run. It needs bash and
+[jq](https://jqlang.org). Task names are cut to 30 characters; set `PTC_WAYBAR_MAX_TASK` to change that.
+
+1. Install the script:
+   `install -Dm755 contrib/waybar/ptc-status.sh ~/.config/waybar/scripts/ptc-status.sh`.
+2. Add `"custom/ptc"` to one of the module lists (e.g. `modules-right`) of `~/.config/waybar/config.jsonc`,
+   and define it:
+
+   ```jsonc
+   "custom/ptc": {
+       "exec": "~/.config/waybar/scripts/ptc-status.sh",
+       "return-type": "json",
+       "interval": 1
+   }
+   ```
+
+3. Optionally style it in `style.css`. The classes are `work`, `short_break`, `long_break` and `idle`,
+   plus `paused` or `waiting` (a break that is ready to start):
+
+   ```css
+   #custom-ptc.work { color: #e06c75; }
+   #custom-ptc.short_break, #custom-ptc.long_break { color: #98c379; }
+   #custom-ptc.paused, #custom-ptc.idle { color: #5a6374; }
+   ```
+
+4. Reload: `pkill -USR2 -x waybar`.
+
+If you set `PTC_STATUS_FILE` for ptc, waybar must be started with the same variable, or set it in the
+module: `"exec": "PTC_STATUS_FILE=/your/path ~/.config/waybar/scripts/ptc-status.sh"`.
+
+Any other program can read the same file, for example a polybar or i3blocks script. If you run
 several ptc instances at once, give each its own `PTC_STATUS_FILE`.
 
 ## Releases
