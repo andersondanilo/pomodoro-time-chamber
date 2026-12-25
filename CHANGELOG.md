@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.6.0](https://github.com/andersondanilo/pomodoro-time-chamber/compare/v1.5.0...v1.6.0) (2026-12-25)
+
+
+### Features
+
+* waybar integration ([750becf](https://github.com/andersondanilo/pomodoro-time-chamber/commit/750becf6ceaa9314cab225f4e56055c1aee777b1))
+
+
+### Bug Fixes
+
+* stats view on ultrawide ([6dd9e75](https://github.com/andersondanilo/pomodoro-time-chamber/commit/6dd9e75cefbf910a6c4c84e0d67e8bbcc22a88a3))
+
 ## [1.5.0](https://github.com/andersondanilo/pomodoro-time-chamber/compare/v1.4.0...v1.5.0) (2026-10-11)
 
 
